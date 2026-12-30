@@ -46,6 +46,17 @@ static void runGates(void)
     printf("NAND = %d\n", !(a & b));
     printf("NOR  = %d\n", !(a | b));
     printf("XNOR = %d\n", !(a ^ b));
+    printf("NOT A = %d\nNOT B = %d\n", !a, !b);
+    printf("\nA B | AND OR XOR NAND NOR XNOR\n");
+    for (int x = 0; x <= 1; x++)
+    {
+        for (int y = 0; y <= 1; y++)
+        {
+            printf("%d %d |  %d   %d   %d    %d   %d   %d\n",
+                x, y, x & y, x | y, x ^ y,
+                !(x & y), !(x | y), !(x ^ y));
+        }
+    }
 }
 
 /* Half adder and full adder */
