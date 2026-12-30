@@ -63,11 +63,52 @@ void loadResult(void)
         return;
     }
 
-    char* text = cJSON_Print(root);
-    if (text != NULL)
+    cJSON* inputs = cJSON_GetObjectItemCaseSensitive(root, "inputs");
+    cJSON* a = cJSON_GetObjectItemCaseSensitive(root, "A");
+    cJSON* b = cJSON_GetObjectItemCaseSensitive(root, "B");
+    cJSON* cin = cJSON_GetObjectItemCaseSensitive(root, "Cin");
+    cJSON* sum = cJSON_GetObjectItemCaseSensitive(root, "SUM");
+    cJSON* carry = cJSON_GetObjectItemCaseSensitive(root, "CARRY");
+
+    if (!cJSON_IsNumber(inputs) || !cJSON_IsNumber(a) ||
+        !cJSON_IsNumber(b) || !cJSON_IsNumber(sum) ||
+        !cJSON_IsNumber(carry) ||
+        (inputs->valueint != 2 && inputs->valueint != 3) ||
+        (inputs->valueint == 3 && !cJSON_IsNumber(cin)))
     {
-        printf("Last saved result:\n%s\n", text);
-        cJSON_free(text);
+        printf("Invalid result data!\n");
+        cJSON_Delete(root);
+        return;
     }
+
+    printf("\n===== Last Saved Result =====\n");
+    printf("Type  : %s\n", inputs->valueint == 2 ?
+        "Half adder" : "Full adder");
+    printf("A     : %d\n", a->valueint);
+    printf("B     : %d\n", b->valueint);
+    if (inputs->valueint == 3)
+        printf("Cin   : %d\n", cin->valueint);
+    printf("SUM   : %d\n", sum->valueint);
+    printf("CARRY : %d\n", carry->valueint);
+
+    FILE* csv = fopen("result.csv", "w");
+    if (csv != NULL)
+    {
+        int success = fprintf(csv, "Inputs,A,B,Cin,SUM,CARRY\n") >= 0;
+        if (inputs->valueint == 3)
+            success = (fprintf(csv, "3,%d,%d,%d,%d,%d\n",
+                a->valueint, b->valueint, cin->valueint,
+                sum->valueint, carry->valueint) >= 0) && success;
+        else
+            success = (fprintf(csv, "2,%d,%d,,%d,%d\n",
+                a->valueint, b->valueint,
+                sum->valueint, carry->valueint) >= 0) && success;
+        if (fclose(csv) == EOF)
+            success = 0;
+        printf(success ? "Exported result.csv\n" : "CSV export failed!\n");
+    }
+    else
+        printf("Cannot create CSV file!\n");
+
     cJSON_Delete(root);
 }

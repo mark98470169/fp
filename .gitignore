@@ -10,3 +10,4 @@ x86/
 *.pdb
 *.ilk
 result.json
+result.csv
