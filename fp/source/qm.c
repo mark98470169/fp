@@ -287,4 +287,22 @@ void runQM(void)
             first = 0;
         }
     printf("\n");
+    int mismatches = 0;
+    for (int k = 0; k < (1 << n); k++)
+    {
+        int output = 0;
+        for (int i = 0; i < p; i++)
+        {
+            if (best[i] &&
+                ((k & ~prime[i].dash) == prime[i].bits))
+                output = 1;
+        }
+        if (output != present[k])
+            mismatches++;
+    }
+
+    printf("Terms: %d\n", bestCount);
+    printf("Literals: %d\n", bestCost);
+    printf("Verification: %s\n",
+        mismatches == 0 ? "PASS" : "FAIL");
 }
